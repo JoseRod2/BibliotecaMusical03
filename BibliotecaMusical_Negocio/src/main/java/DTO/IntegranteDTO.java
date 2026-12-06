@@ -14,17 +14,15 @@ public class IntegranteDTO {
     private String rol;
     private String fechaIngreso;
     private String fechaSalida;
-    private Boolean activo;
 
     public IntegranteDTO() {
     }
 
-    public IntegranteDTO(String nombreCompleto, String rol, String fechaIngreso, String fechaSalida, Boolean activo) {
+    public IntegranteDTO(String nombreCompleto, String rol, String fechaIngreso, String fechaSalida) {
         this.nombreCompleto = nombreCompleto;
         this.rol = rol;
         this.fechaIngreso = fechaIngreso;
         this.fechaSalida = fechaSalida;
-        this.activo = activo;
     }
 
     public String getNombreCompleto() {
@@ -59,17 +57,9 @@ public class IntegranteDTO {
         this.fechaSalida = fechaSalida;
     }
 
-    public Boolean getActivo() {
-        return activo;
-    }
-
-    public void setActivo(Boolean activo) {
-        this.activo = activo;
-    }
-
     @Override
     public String toString() {
-        return "IntegranteDTO{" + "nombreCompleto=" + nombreCompleto + ", rol=" + rol + ", fechaIngreso=" + fechaIngreso + ", fechaSalida=" + fechaSalida + ", activo=" + activo + '}';
+        return "IntegranteDTO{" + "nombreCompleto=" + nombreCompleto + ", rol=" + rol + ", fechaIngreso=" + fechaIngreso + ", fechaSalida=" + fechaSalida + '}';
     }
 
 }

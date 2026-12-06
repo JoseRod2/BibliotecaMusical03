@@ -10,9 +10,13 @@ import Entidades.ArtistaEntidad;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Sorts;
 import exception.PersistenciaException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
+import org.bson.conversions.Bson;
 import org.bson.types.ObjectId;
 
 /**
@@ -34,33 +38,8 @@ public class ArtistaDAO implements IArtistaDAO {
         return bd.getCollection(COLECCION, ArtistaEntidad.class);
     }
 
-    @Override
-    public ArtistaEntidad guardar(ArtistaEntidad artista) throws PersistenciaException {
-        try {
-            getColeccion().insertOne(artista);
-            return artista;
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo guardar el artista en la base de datos.", e);
-        }
-    }
-
-    @Override
-    public ArtistaEntidad actualizar(ArtistaEntidad artista) throws PersistenciaException {
-        try {
-            getColeccion().replaceOne(Filters.eq("_id", artista.getId()), artista);
-            return artista;
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo actualizar el artista.", e);
-        }
-    }
-
-    @Override
-    public void eliminar(ObjectId id) throws PersistenciaException {
-        try {
-            getColeccion().deleteOne(Filters.eq("_id", id));
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo eliminar el artista.", e);
-        }
+    private Bson coincidencia(String campo, String texto) {
+        return Filters.regex(campo, Pattern.quote(texto.trim()), "i");
     }
 
     @Override
@@ -73,20 +52,59 @@ public class ArtistaDAO implements IArtistaDAO {
     }
 
     @Override
+    public List<ArtistaEntidad> buscarPorNombre(String nombre) throws PersistenciaException {
+        try {
+            return getColeccion().find(coincidencia("nombre", nombre))
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo consultar los artistas por nombre.", e);
+        }
+    }
+
+    @Override
     public List<ArtistaEntidad> buscarPorGenero(String generoMusical) throws PersistenciaException {
         try {
-            return getColeccion().find(Filters.eq("generoMusical", generoMusical)).into(new ArrayList<>());
+            return getColeccion().find(Filters.eq("generoMusical", generoMusical))
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
         } catch (Exception e) {
             throw new PersistenciaException("No se pudo consultar los artistas por genero.", e);
         }
     }
 
     @Override
+    public List<ArtistaEntidad> buscarPorTexto(String texto) throws PersistenciaException {
+        try {
+            Bson filtro = Filters.or(coincidencia("nombre", texto), coincidencia("generoMusical", texto));
+            return getColeccion().find(filtro)
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo consultar los artistas.", e);
+        }
+    }
+
+    @Override
     public List<ArtistaEntidad> obtenerTodos() throws PersistenciaException {
         try {
-            return getColeccion().find().into(new ArrayList<>());
+            return getColeccion().find()
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
         } catch (Exception e) {
             throw new PersistenciaException("No se pudo consultar la lista de artistas.", e);
+        }
+    }
+
+    @Override
+    public List<String> obtenerGeneros() throws PersistenciaException {
+        try {
+            List<String> generos = getColeccion().distinct("generoMusical", String.class).into(new ArrayList<>());
+            generos.removeIf(g -> g == null || g.isBlank());
+            Collections.sort(generos);
+            return generos;
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo consultar los generos de los artistas.", e);
         }
     }
 

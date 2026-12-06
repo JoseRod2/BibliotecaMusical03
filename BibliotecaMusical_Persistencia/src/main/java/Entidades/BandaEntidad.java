@@ -13,7 +13,7 @@ import org.bson.codecs.pojo.annotations.BsonDiscriminator;
  * @author LABCISCO-PC183
  */
 
-@BsonDiscriminator
+@BsonDiscriminator(value = "BANDA")
 public class BandaEntidad extends ArtistaEntidad {
 
     private List<IntegranteEntidad> integrantes = new ArrayList<>();

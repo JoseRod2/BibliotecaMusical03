@@ -5,7 +5,7 @@
 package Negocio.Interfaces;
 
 import DTO.ArtistaDTO;
-import DTO.Crear.CrearArtistaDTO;
+import DTO.IntegranteDTO;
 import Exception.NegocioException;
 import java.util.List;
 
@@ -13,19 +13,16 @@ import java.util.List;
  *
  * @author LABCISCO-PC183
  */
-
 public interface IArtistaNegocio {
 
-    ArtistaDTO registrar(CrearArtistaDTO dto) throws NegocioException;
-
-    ArtistaDTO actualizar(ArtistaDTO dto) throws NegocioException;
-
-    void eliminar(String id) throws NegocioException;
-
     ArtistaDTO buscarPorId(String id) throws NegocioException;
+
+    List<ArtistaDTO> buscarPorNombre(String nombre) throws NegocioException;
 
     List<ArtistaDTO> buscarPorGenero(String generoMusical) throws NegocioException;
 
     List<ArtistaDTO> obtenerTodos() throws NegocioException;
+
+    List<IntegranteDTO> obtenerIntegrantes(String idBanda, boolean incluirInactivos) throws NegocioException;
 
 }

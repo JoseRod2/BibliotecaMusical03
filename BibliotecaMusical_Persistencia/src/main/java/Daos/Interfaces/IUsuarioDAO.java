@@ -10,7 +10,6 @@ import Entidades.FavoritoEntidad;
 import Entidades.TipoFavorito;
 import Entidades.UsuarioEntidad;
 import exception.PersistenciaException;
-import java.util.List;
 
 /**
  *
@@ -18,13 +17,12 @@ import java.util.List;
  */
 import org.bson.types.ObjectId;
 
+
 public interface IUsuarioDAO {
 
     UsuarioEntidad guardar(UsuarioEntidad usuario) throws PersistenciaException;
 
-    UsuarioEntidad actualizar(UsuarioEntidad usuario) throws PersistenciaException;
-
-    void eliminar(ObjectId id) throws PersistenciaException;
+    void actualizarPerfil(ObjectId id, String nombreUsuario, String correo, String imagenPerfil) throws PersistenciaException;
 
     UsuarioEntidad buscarPorId(ObjectId id) throws PersistenciaException;
 
@@ -32,9 +30,11 @@ public interface IUsuarioDAO {
 
     UsuarioEntidad buscarPorNombreUsuario(String nombreUsuario) throws PersistenciaException;
 
-    List<UsuarioEntidad> obtenerTodos() throws PersistenciaException;
-
     void agregarFavorito(ObjectId idUsuario, FavoritoEntidad favorito) throws PersistenciaException;
 
     void eliminarFavorito(ObjectId idUsuario, ObjectId idReferencia, TipoFavorito tipo) throws PersistenciaException;
+
+    void agregarGeneroExcluidoYLimpiarFavoritos(ObjectId idUsuario, String genero) throws PersistenciaException;
+
+    void eliminarGeneroExcluido(ObjectId idUsuario, String genero) throws PersistenciaException;
 }

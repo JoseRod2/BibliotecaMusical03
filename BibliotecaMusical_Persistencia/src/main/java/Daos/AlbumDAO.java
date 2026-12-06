@@ -10,9 +10,15 @@ import Entidades.AlbumEntidad;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Sorts;
 import exception.PersistenciaException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.regex.Pattern;
+import org.bson.Document;
+import org.bson.conversions.Bson;
 import org.bson.types.ObjectId;
 
 /**
@@ -34,33 +40,21 @@ public class AlbumDAO implements IAlbumDAO {
         return bd.getCollection(COLECCION, AlbumEntidad.class);
     }
 
-    @Override
-    public AlbumEntidad guardar(AlbumEntidad album) throws PersistenciaException {
-        try {
-            getColeccion().insertOne(album);
-            return album;
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo guardar el album en la base de datos.", e);
+    private Bson coincidencia(String campo, String texto) {
+        return Filters.regex(campo, Pattern.quote(texto.trim()), "i");
+    }
+
+    private void agregarExclusion(List<Bson> filtros, List<String> generosExcluidos) {
+        if (generosExcluidos != null && !generosExcluidos.isEmpty()) {
+            filtros.add(Filters.nin("generoMusical", generosExcluidos));
         }
     }
 
-    @Override
-    public AlbumEntidad actualizar(AlbumEntidad album) throws PersistenciaException {
-        try {
-            getColeccion().replaceOne(Filters.eq("_id", album.getId()), album);
-            return album;
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo actualizar el album.", e);
+    private Bson combinar(List<Bson> filtros) {
+        if (filtros.isEmpty()) {
+            return new Document();
         }
-    }
-
-    @Override
-    public void eliminar(ObjectId id) throws PersistenciaException {
-        try {
-            getColeccion().deleteOne(Filters.eq("_id", id));
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo eliminar el album.", e);
-        }
+        return Filters.and(filtros);
     }
 
     @Override
@@ -73,29 +67,90 @@ public class AlbumDAO implements IAlbumDAO {
     }
 
     @Override
-    public List<AlbumEntidad> buscarPorArtista(ObjectId idArtista) throws PersistenciaException {
+    public AlbumEntidad buscarPorIdCancion(ObjectId idCancion) throws PersistenciaException {
         try {
-            return getColeccion().find(Filters.eq("idArtista", idArtista)).into(new ArrayList<>());
+            return getColeccion().find(Filters.eq("canciones._id", idCancion)).first();
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo consultar la cancion.", e);
+        }
+    }
+
+    @Override
+    public List<AlbumEntidad> buscarPorArtista(ObjectId idArtista, List<String> generosExcluidos) throws PersistenciaException {
+        try {
+            List<Bson> filtros = new ArrayList<>();
+            filtros.add(Filters.eq("idArtista", idArtista));
+            agregarExclusion(filtros, generosExcluidos);
+            return getColeccion().find(combinar(filtros))
+                    .sort(Sorts.ascending("fechaLanzamiento"))
+                    .into(new ArrayList<>());
         } catch (Exception e) {
             throw new PersistenciaException("No se pudo consultar los albumes del artista.", e);
         }
     }
 
     @Override
-    public List<AlbumEntidad> buscarPorGenero(String generoMusical) throws PersistenciaException {
+    public List<AlbumEntidad> filtrar(String nombre, String generoMusical, Date desde, Date hasta, List<String> generosExcluidos) throws PersistenciaException {
         try {
-            return getColeccion().find(Filters.eq("generoMusical", generoMusical)).into(new ArrayList<>());
+            List<Bson> filtros = new ArrayList<>();
+            if (nombre != null && !nombre.isBlank()) {
+                filtros.add(coincidencia("nombre", nombre));
+            }
+            if (generoMusical != null && !generoMusical.isBlank()) {
+                filtros.add(Filters.eq("generoMusical", generoMusical.trim()));
+            }
+            if (desde != null) {
+                filtros.add(Filters.gte("fechaLanzamiento", desde));
+            }
+            if (hasta != null) {
+                filtros.add(Filters.lte("fechaLanzamiento", hasta));
+            }
+            agregarExclusion(filtros, generosExcluidos);
+            return getColeccion().find(combinar(filtros))
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
         } catch (Exception e) {
-            throw new PersistenciaException("No se pudo consultar los albumes por genero.", e);
+            throw new PersistenciaException("No se pudo consultar la lista de albumes.", e);
         }
     }
 
     @Override
-    public List<AlbumEntidad> obtenerTodos() throws PersistenciaException {
+    public List<AlbumEntidad> buscarPorTexto(String texto, List<String> generosExcluidos) throws PersistenciaException {
         try {
-            return getColeccion().find().into(new ArrayList<>());
+            List<Bson> filtros = new ArrayList<>();
+            filtros.add(Filters.or(coincidencia("nombre", texto), coincidencia("generoMusical", texto)));
+            agregarExclusion(filtros, generosExcluidos);
+            return getColeccion().find(combinar(filtros))
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
         } catch (Exception e) {
-            throw new PersistenciaException("No se pudo consultar la lista de albumes.", e);
+            throw new PersistenciaException("No se pudo consultar los albumes.", e);
+        }
+    }
+
+    @Override
+    public List<AlbumEntidad> buscarPorNombreCancion(String texto, List<String> generosExcluidos) throws PersistenciaException {
+        try {
+            List<Bson> filtros = new ArrayList<>();
+            filtros.add(coincidencia("canciones.nombre", texto));
+            agregarExclusion(filtros, generosExcluidos);
+            return getColeccion().find(combinar(filtros))
+                    .sort(Sorts.ascending("nombre"))
+                    .into(new ArrayList<>());
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo consultar las canciones.", e);
+        }
+    }
+
+    @Override
+    public List<String> obtenerGeneros() throws PersistenciaException {
+        try {
+            List<String> generos = getColeccion().distinct("generoMusical", String.class).into(new ArrayList<>());
+            generos.removeIf(g -> g == null || g.isBlank());
+            Collections.sort(generos);
+            return generos;
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo consultar los generos de los albumes.", e);
         }
     }
 

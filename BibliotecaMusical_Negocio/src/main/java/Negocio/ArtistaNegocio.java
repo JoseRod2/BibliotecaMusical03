@@ -1,30 +1,19 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Negocio;
 
 import Conexion.ConexionBD;
 import DTO.ArtistaDTO;
-import DTO.Crear.CrearArtistaDTO;
 import DTO.IntegranteDTO;
-import Daos.AlbumDAO;
 import Daos.ArtistaDAO;
-import Daos.Interfaces.IAlbumDAO;
 import Daos.Interfaces.IArtistaDAO;
 import Entidades.ArtistaEntidad;
 import Entidades.BandaEntidad;
 import Entidades.IntegranteEntidad;
-import Entidades.SolistaEntidad;
-import Entidades.TipoArtista;
 import Exception.NegocioException;
 import Negocio.Interfaces.IArtistaNegocio;
 import Validador.Validador;
 import exception.PersistenciaException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-
 import org.bson.types.ObjectId;
 
 /**
@@ -34,84 +23,10 @@ import org.bson.types.ObjectId;
 public class ArtistaNegocio implements IArtistaNegocio {
 
     private final IArtistaDAO artistaDAO;
-    private final IAlbumDAO albumDAO;
     Validador val = new Validador();
 
     public ArtistaNegocio() {
         this.artistaDAO = new ArtistaDAO(new ConexionBD());
-        this.albumDAO = new AlbumDAO(new ConexionBD());
-    }
-
-    @Override
-    public ArtistaDTO registrar(CrearArtistaDTO dto) throws NegocioException {
-        if (dto == null) {
-            throw new NegocioException("No se recibieron los datos del artista.");
-        }
-        validar(dto.getNombre(), dto.getGeneroMusical());
-        TipoArtista tipo = aTipoArtista(dto.getTipo());
-
-        ArtistaEntidad entidad;
-        if (tipo == TipoArtista.SOLISTA) {
-            entidad = new SolistaEntidad(
-                    dto.getNombre().trim(),
-                    val.vacioANulo(dto.getImagen()),
-                    dto.getGeneroMusical().trim());
-        } else {
-            entidad = new BandaEntidad(
-                    dto.getNombre().trim(),
-                    val.vacioANulo(dto.getImagen()),
-                    dto.getGeneroMusical().trim(),
-                    convertirIntegrantes(dto.getIntegrantes()));
-        }
-        try {
-            return EntidadADTO(artistaDAO.guardar(entidad));
-        } catch (PersistenciaException e) {
-            throw new NegocioException("No se pudo registrar el artista. Revisa la conexion con la base de datos.", e);
-        }
-    }
-
-    @Override
-    public ArtistaDTO actualizar(ArtistaDTO dto) throws NegocioException {
-        if (dto == null || dto.getId() == null) {
-            throw new NegocioException("Falta el id del artista a actualizar.");
-        }
-        ObjectId id = aObjectId(dto.getId(), "El id del artista es invalido.");
-        validar(dto.getNombre(), dto.getGeneroMusical());
-
-        try {
-            ArtistaEntidad existente = artistaDAO.buscarPorId(id);
-            if (existente == null) {
-                throw new NegocioException("El artista que intentas actualizar no existe.");
-            }
-            existente.setNombre(dto.getNombre().trim());
-            existente.setImagen(val.vacioANulo(dto.getImagen()));
-            existente.setGeneroMusical(dto.getGeneroMusical().trim());
-            if (existente instanceof BandaEntidad) {
-                ((BandaEntidad) existente).setIntegrantes(convertirIntegrantes(dto.getIntegrantes()));
-            }
-            return EntidadADTO(artistaDAO.actualizar(existente));
-        } catch (PersistenciaException e) {
-            throw new NegocioException("No se pudo actualizar el artista por: " + e.getMessage(), e);
-        }
-    }
-
-    @Override
-    public void eliminar(String id) throws NegocioException {
-        if (id == null) {
-            throw new NegocioException("Falta el id del artista a eliminar.");
-        }
-        ObjectId oid = aObjectId(id, "El id es invalido.");
-        try {
-            if (artistaDAO.buscarPorId(oid) == null) {
-                throw new NegocioException("El artista que intentas eliminar no existe.");
-            }
-            if (!albumDAO.buscarPorArtista(oid).isEmpty()) {
-                throw new NegocioException("No se puede eliminar un artista que tiene albumes registrados.");
-            }
-            artistaDAO.eliminar(oid);
-        } catch (PersistenciaException e) {
-            throw new NegocioException("No se pudo eliminar el artista por: " + e.getMessage(), e);
-        }
     }
 
     @Override
@@ -132,16 +47,25 @@ public class ArtistaNegocio implements IArtistaNegocio {
     }
 
     @Override
+    public List<ArtistaDTO> buscarPorNombre(String nombre) throws NegocioException {
+        if (val.vacioANulo(nombre) == null) {
+            throw new NegocioException("Escribe un nombre para buscar.");
+        }
+        try {
+            return aLista(artistaDAO.buscarPorNombre(nombre));
+        } catch (PersistenciaException e) {
+            throw new NegocioException("No se pudo consultar los artistas por: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
     public List<ArtistaDTO> buscarPorGenero(String generoMusical) throws NegocioException {
-        if (!val.validarGenero(generoMusical)) {
+        String genero = val.normalizarGenero(generoMusical);
+        if (genero == null) {
             throw new NegocioException("El genero musical es invalido.");
         }
         try {
-            List<ArtistaDTO> lista = new ArrayList<>();
-            for (ArtistaEntidad e : artistaDAO.buscarPorGenero(generoMusical.trim())) {
-                lista.add(EntidadADTO(e));
-            }
-            return lista;
+            return aLista(artistaDAO.buscarPorGenero(genero));
         } catch (PersistenciaException e) {
             throw new NegocioException("No se pudo consultar los artistas por: " + e.getMessage(), e);
         }
@@ -150,30 +74,32 @@ public class ArtistaNegocio implements IArtistaNegocio {
     @Override
     public List<ArtistaDTO> obtenerTodos() throws NegocioException {
         try {
-            List<ArtistaDTO> lista = new ArrayList<>();
-            for (ArtistaEntidad e : artistaDAO.obtenerTodos()) {
-                lista.add(EntidadADTO(e));
-            }
-            return lista;
+            return aLista(artistaDAO.obtenerTodos());
         } catch (PersistenciaException e) {
             throw new NegocioException("No se pudo obtener la lista de artistas por: " + e.getMessage(), e);
         }
     }
 
-    private void validar(String nombre, String generoMusical) throws NegocioException {
-        if (!val.validarNombreMusical(nombre)) {
-            throw new NegocioException("El nombre del artista es invalido.");
-        }
-        if (!val.validarGenero(generoMusical)) {
-            throw new NegocioException("El genero musical es invalido.");
-        }
-    }
-
-    private TipoArtista aTipoArtista(String tipo) throws NegocioException {
+    @Override
+    public List<IntegranteDTO> obtenerIntegrantes(String idBanda, boolean incluirInactivos) throws NegocioException {
+        ObjectId oid = aObjectId(idBanda, "El id de la banda es invalido.");
         try {
-            return TipoArtista.valueOf(tipo.trim().toUpperCase());
-        } catch (Exception e) {
-            throw new NegocioException("El tipo de artista es invalido.");
+            ArtistaEntidad entidad = artistaDAO.buscarPorId(oid);
+            if (entidad == null) {
+                throw new NegocioException("No se encontro el artista.");
+            }
+            if (!(entidad instanceof BandaEntidad)) {
+                throw new NegocioException("El artista no es una banda.");
+            }
+            List<IntegranteDTO> lista = new ArrayList<>();
+            for (IntegranteEntidad i : ((BandaEntidad) entidad).getIntegrantes()) {
+                if (incluirInactivos || i.getFechaSalida() == null) {
+                    lista.add(IntegranteADTO(i));
+                }
+            }
+            return lista;
+        } catch (PersistenciaException e) {
+            throw new NegocioException("No se pudo consultar los integrantes por: " + e.getMessage(), e);
         }
     }
 
@@ -184,42 +110,20 @@ public class ArtistaNegocio implements IArtistaNegocio {
         return new ObjectId(id.trim());
     }
 
-    private List<IntegranteEntidad> convertirIntegrantes(List<IntegranteDTO> integrantes) throws NegocioException {
-        if (integrantes == null || integrantes.isEmpty()) {
-            throw new NegocioException("Una banda debe tener al menos un integrante.");
-        }
-        List<IntegranteEntidad> lista = new ArrayList<>();
-        for (IntegranteDTO i : integrantes) {
-            if (i == null) {
-                throw new NegocioException("Hay un integrante sin datos.");
-            }
-            if (!val.validarNombrePersona(i.getNombreCompleto())) {
-                throw new NegocioException("El nombre del integrante \"" + i.getNombreCompleto() + "\" es invalido.");
-            }
-            if (!val.validarTexto(i.getRol())) {
-                throw new NegocioException("El rol del integrante " + i.getNombreCompleto() + " es invalido.");
-            }
-            if (!val.validarFormatoFecha(i.getFechaIngreso())) {
-                throw new NegocioException("La fecha de ingreso de " + i.getNombreCompleto() + " es invalida.");
-            }
-            Date ingreso = val.textoAFecha(i.getFechaIngreso());
-            Date salida = null;
-            if (val.vacioANulo(i.getFechaSalida()) != null) {
-                if (!val.validarFormatoFecha(i.getFechaSalida())) {
-                    throw new NegocioException("La fecha de salida de " + i.getNombreCompleto() + " es invalida.");
-                }
-                salida = val.textoAFecha(i.getFechaSalida());
-                if (salida.before(ingreso)) {
-                    throw new NegocioException("La fecha de salida de " + i.getNombreCompleto() + " no puede ser anterior a su ingreso.");
-                }
-            }
-            Boolean activo = i.getActivo() == null ? salida == null : i.getActivo();
-            if (activo && salida != null) {
-                throw new NegocioException("El integrante " + i.getNombreCompleto() + " esta activo y no puede tener fecha de salida.");
-            }
-            lista.add(new IntegranteEntidad(i.getNombreCompleto().trim(), i.getRol().trim(), ingreso, salida, activo));
+    private List<ArtistaDTO> aLista(List<ArtistaEntidad> entidades) {
+        List<ArtistaDTO> lista = new ArrayList<>();
+        for (ArtistaEntidad e : entidades) {
+            lista.add(EntidadADTO(e));
         }
         return lista;
+    }
+
+    private IntegranteDTO IntegranteADTO(IntegranteEntidad i) {
+        return new IntegranteDTO(
+                i.getNombreCompleto(),
+                i.getRol(),
+                val.fechaATexto(i.getFechaIngreso()),
+                val.fechaATexto(i.getFechaSalida()));
     }
 
     private ArtistaDTO EntidadADTO(ArtistaEntidad e) {
@@ -228,12 +132,7 @@ public class ArtistaNegocio implements IArtistaNegocio {
             BandaEntidad banda = (BandaEntidad) e;
             if (banda.getIntegrantes() != null) {
                 for (IntegranteEntidad i : banda.getIntegrantes()) {
-                    integrantes.add(new IntegranteDTO(
-                            i.getNombreCompleto(),
-                            i.getRol(),
-                            val.fechaATexto(i.getFechaIngreso()),
-                            val.fechaATexto(i.getFechaSalida()),
-                            i.getActivo()));
+                    integrantes.add(IntegranteADTO(i));
                 }
             }
         }

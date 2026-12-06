@@ -5,9 +5,11 @@
 package Negocio.Interfaces;
 
 import DTO.Crear.CrearUsuarioDTO;
-import DTO.FavoritoDTO;
+import DTO.FavoritoDetalleDTO;
+import DTO.FiltroFavoritoDTO;
 import DTO.UsuarioDTO;
 import Exception.NegocioException;
+import java.util.List;
 
 /**
  *
@@ -17,16 +19,22 @@ public interface IUsuarioNegocio {
 
     UsuarioDTO registrar(CrearUsuarioDTO dto) throws NegocioException;
 
-    UsuarioDTO iniciarSesion(String correo, String contrasena) throws NegocioException;
+    UsuarioDTO iniciarSesion(String nombreUsuario, String contrasena) throws NegocioException;
 
     UsuarioDTO actualizar(UsuarioDTO dto) throws NegocioException;
 
-    void eliminar(String id) throws NegocioException;
-
     UsuarioDTO buscarPorId(String id) throws NegocioException;
 
-    void agregarFavorito(String idUsuario, FavoritoDTO dto) throws NegocioException;
+    void agregarFavorito(String idUsuario, String idReferencia, String tipo) throws NegocioException;
 
     void eliminarFavorito(String idUsuario, String idReferencia, String tipo) throws NegocioException;
+
+    List<FavoritoDetalleDTO> consultarFavoritos(String idUsuario, FiltroFavoritoDTO filtro) throws NegocioException;
+
+    List<FavoritoDetalleDTO> obtenerFavoritosAfectados(String idUsuario, String genero) throws NegocioException;
+
+    void agregarGeneroExcluido(String idUsuario, String genero) throws NegocioException;
+
+    void eliminarGeneroExcluido(String idUsuario, String genero) throws NegocioException;
 
 }

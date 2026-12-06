@@ -1,11 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package DTO.Crear;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  *
@@ -17,18 +10,15 @@ public class CrearUsuarioDTO {
     private String correo;
     private String contrasena;
     private String imagenPerfil;
-    private List<String> generosExcluidos = new ArrayList<>();
 
     public CrearUsuarioDTO() {
     }
 
-    public CrearUsuarioDTO(String nombreUsuario, String correo, String contrasena,
-            String imagenPerfil, List<String> generosExcluidos) {
+    public CrearUsuarioDTO(String nombreUsuario, String correo, String contrasena, String imagenPerfil) {
         this.nombreUsuario = nombreUsuario;
         this.correo = correo;
         this.contrasena = contrasena;
         this.imagenPerfil = imagenPerfil;
-        this.generosExcluidos = generosExcluidos;
     }
 
     public String getNombreUsuario() {
@@ -63,17 +53,9 @@ public class CrearUsuarioDTO {
         this.imagenPerfil = imagenPerfil;
     }
 
-    public List<String> getGenerosExcluidos() {
-        return generosExcluidos;
-    }
-
-    public void setGenerosExcluidos(List<String> generosExcluidos) {
-        this.generosExcluidos = generosExcluidos;
-    }
-
     @Override
     public String toString() {
-        return "CrearUsuarioDTO{" + "nombreUsuario=" + nombreUsuario + ", correo=" + correo + ", imagenPerfil=" + imagenPerfil + ", generosExcluidos=" + generosExcluidos + '}';
+        return "CrearUsuarioDTO{" + "nombreUsuario=" + nombreUsuario + ", correo=" + correo + ", imagenPerfil=" + imagenPerfil + '}';
     }
 
 }

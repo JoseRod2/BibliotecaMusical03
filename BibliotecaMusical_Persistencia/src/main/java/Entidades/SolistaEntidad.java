@@ -4,14 +4,13 @@
  */
 package Entidades;
 
-
 import org.bson.codecs.pojo.annotations.BsonDiscriminator;
 
 /**
  *
  * @author LABCISCO-PC183
  */
-@BsonDiscriminator
+@BsonDiscriminator(value = "SOLISTA")
 public class SolistaEntidad extends ArtistaEntidad {
 
     public SolistaEntidad() {

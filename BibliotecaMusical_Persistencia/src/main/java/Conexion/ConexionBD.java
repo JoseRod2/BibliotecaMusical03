@@ -4,10 +4,6 @@
  */
 package Conexion;
 
-/**
- *
- * @author LABCISCO-PC183
- */
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
@@ -21,28 +17,38 @@ import static org.bson.codecs.configuration.CodecRegistries.fromRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 
+/**
+ *
+ * @author LABCISCO-PC183
+ */
 public class ConexionBD implements IConexionBD {
 
     private static final String URL = "mongodb://localhost:27017";
-    private static final String BASE_DATOS = "bibliotecaMusical";
+    private static final String BASE_DATOS = "bibliotecaMusical#03";
+
+    private static MongoClient cliente;
+
+    private static synchronized MongoClient obtenerCliente() {
+        if (cliente == null) {
+            CodecRegistry pojoCodecRegistry = fromProviders(PojoCodecProvider.builder()
+                    .automatic(true)
+                    .register(ArtistaEntidad.class, SolistaEntidad.class, BandaEntidad.class)
+                    .build());
+
+            CodecRegistry codecRegistry = fromRegistries(MongoClientSettings.getDefaultCodecRegistry(), pojoCodecRegistry);
+
+            MongoClientSettings clientSettings = MongoClientSettings.builder()
+                    .applyConnectionString(new ConnectionString(URL))
+                    .codecRegistry(codecRegistry)
+                    .build();
+
+            cliente = MongoClients.create(clientSettings);
+        }
+        return cliente;
+    }
 
     @Override
     public MongoDatabase crearConexion() {
-        CodecRegistry pojoCodecRegistry = fromProviders(PojoCodecProvider.builder()
-                .automatic(true)
-                .register(ArtistaEntidad.class, SolistaEntidad.class, BandaEntidad.class)
-                .build());
-
-        CodecRegistry codecRegistry = fromRegistries(MongoClientSettings.getDefaultCodecRegistry(), pojoCodecRegistry);
-
-        ConnectionString cadenaConexion = new ConnectionString(URL);
-
-        MongoClientSettings clientSettings = MongoClientSettings.builder()
-                .applyConnectionString(cadenaConexion)
-                .codecRegistry(codecRegistry)
-                .build();
-
-        MongoClient dbServer = MongoClients.create(clientSettings);
-        return dbServer.getDatabase(BASE_DATOS);
+        return obtenerCliente().getDatabase(BASE_DATOS);
     }
 }

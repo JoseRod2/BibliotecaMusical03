@@ -8,8 +8,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.Date;
+import java.util.Locale;
 import org.bson.types.ObjectId;
-
 
 /**
  *
@@ -44,13 +44,13 @@ public class Validador {
         return texto.trim().matches(patron);
     }
 
-    public boolean validarGenero(String texto) {
-        if (texto == null || texto.isBlank()) {
-            return false;
-        }
+    public String normalizarGenero(String texto) {
+        String limpio = vacioANulo(texto);
+        return limpio == null ? null : limpio.toUpperCase(Locale.ROOT);
+    }
 
-        String patron = "^[\\p{L}0-9 &'/-]{2,40}$";
-        return texto.trim().matches(patron);
+    public Date finDelDia(String texto) {
+        return new Date(textoAFecha(texto).getTime() + 86399999L);
     }
 
     public boolean validarNombreUsuario(String texto) {

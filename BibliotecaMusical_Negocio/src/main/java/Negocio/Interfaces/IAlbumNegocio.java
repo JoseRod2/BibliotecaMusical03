@@ -5,7 +5,7 @@
 package Negocio.Interfaces;
 
 import DTO.AlbumDTO;
-import DTO.Crear.CrearAlbumDTO;
+import DTO.FiltroAlbumDTO;
 import Exception.NegocioException;
 import java.util.List;
 
@@ -15,18 +15,12 @@ import java.util.List;
  */
 public interface IAlbumNegocio {
 
-    AlbumDTO registrar(CrearAlbumDTO dto) throws NegocioException;
-
-    AlbumDTO actualizar(AlbumDTO dto) throws NegocioException;
-
-    void eliminar(String id) throws NegocioException;
-
     AlbumDTO buscarPorId(String id) throws NegocioException;
 
-    List<AlbumDTO> buscarPorArtista(String idArtista) throws NegocioException;
+    List<AlbumDTO> buscarPorArtista(String idArtista, String idUsuario) throws NegocioException;
 
-    List<AlbumDTO> buscarPorGenero(String generoMusical) throws NegocioException;
+    List<AlbumDTO> filtrar(FiltroAlbumDTO filtro, String idUsuario) throws NegocioException;
 
-    List<AlbumDTO> obtenerTodos() throws NegocioException;
+    List<AlbumDTO> obtenerTodos(String idUsuario) throws NegocioException;
 
 }

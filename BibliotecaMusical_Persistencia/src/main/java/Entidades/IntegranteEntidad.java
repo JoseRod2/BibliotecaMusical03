@@ -17,17 +17,15 @@ public class IntegranteEntidad {
     private String rol;
     private Date fechaIngreso;
     private Date fechaSalida;
-    private Boolean activo;
 
     public IntegranteEntidad() {
     }
 
-    public IntegranteEntidad(String nombreCompleto, String rol, Date fechaIngreso, Date fechaSalida, Boolean activo) {
+    public IntegranteEntidad(String nombreCompleto, String rol, Date fechaIngreso, Date fechaSalida) {
         this.nombreCompleto = nombreCompleto;
         this.rol = rol;
         this.fechaIngreso = fechaIngreso;
         this.fechaSalida = fechaSalida;
-        this.activo = activo;
     }
 
     public String getNombreCompleto() {
@@ -62,17 +60,9 @@ public class IntegranteEntidad {
         this.fechaSalida = fechaSalida;
     }
 
-    public Boolean getActivo() {
-        return activo;
-    }
-
-    public void setActivo(Boolean activo) {
-        this.activo = activo;
-    }
-
     @Override
     public String toString() {
-        return "IntegranteEntidad{" + "nombreCompleto=" + nombreCompleto + ", rol=" + rol + ", fechaIngreso=" + fechaIngreso + ", fechaSalida=" + fechaSalida + ", activo=" + activo + '}';
+        return "IntegranteEntidad{" + "nombreCompleto=" + nombreCompleto + ", rol=" + rol + ", fechaIngreso=" + fechaIngreso + ", fechaSalida=" + fechaSalida + '}';
     }
 
 }

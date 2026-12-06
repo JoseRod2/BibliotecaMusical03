@@ -14,8 +14,6 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import exception.PersistenciaException;
-import java.util.ArrayList;
-import java.util.List;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
@@ -49,21 +47,14 @@ public class UsuarioDAO implements IUsuarioDAO {
     }
 
     @Override
-    public UsuarioEntidad actualizar(UsuarioEntidad usuario) throws PersistenciaException {
+    public void actualizarPerfil(ObjectId id, String nombreUsuario, String correo, String imagenPerfil) throws PersistenciaException {
         try {
-            getColeccion().replaceOne(Filters.eq("_id", usuario.getId()), usuario);
-            return usuario;
+            getColeccion().updateOne(Filters.eq("_id", id), Updates.combine(
+                    Updates.set("nombreUsuario", nombreUsuario),
+                    Updates.set("correo", correo),
+                    Updates.set("imagenPerfil", imagenPerfil)));
         } catch (Exception e) {
-            throw new PersistenciaException("No se pudo actualizar el usuario.", e);
-        }
-    }
-
-    @Override
-    public void eliminar(ObjectId id) throws PersistenciaException {
-        try {
-            getColeccion().deleteOne(Filters.eq("_id", id));
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo eliminar el usuario.", e);
+            throw new PersistenciaException("No se pudo actualizar el perfil del usuario.", e);
         }
     }
 
@@ -95,15 +86,6 @@ public class UsuarioDAO implements IUsuarioDAO {
     }
 
     @Override
-    public List<UsuarioEntidad> obtenerTodos() throws PersistenciaException {
-        try {
-            return getColeccion().find().into(new ArrayList<>());
-        } catch (Exception e) {
-            throw new PersistenciaException("No se pudo consultar la lista de usuarios.", e);
-        }
-    }
-
-    @Override
     public void agregarFavorito(ObjectId idUsuario, FavoritoEntidad favorito) throws PersistenciaException {
         try {
             getColeccion().updateOne(Filters.eq("_id", idUsuario), Updates.push("favoritos", favorito));
@@ -119,6 +101,26 @@ public class UsuarioDAO implements IUsuarioDAO {
             getColeccion().updateOne(Filters.eq("_id", idUsuario), Updates.pull("favoritos", condicion));
         } catch (Exception e) {
             throw new PersistenciaException("No se pudo eliminar el favorito.", e);
+        }
+    }
+
+    @Override
+    public void agregarGeneroExcluidoYLimpiarFavoritos(ObjectId idUsuario, String genero) throws PersistenciaException {
+        try {
+            getColeccion().updateOne(Filters.eq("_id", idUsuario), Updates.combine(
+                    Updates.addToSet("generosExcluidos", genero),
+                    Updates.pull("favoritos", new Document("genero", genero))));
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo agregar el genero excluido.", e);
+        }
+    }
+
+    @Override
+    public void eliminarGeneroExcluido(ObjectId idUsuario, String genero) throws PersistenciaException {
+        try {
+            getColeccion().updateOne(Filters.eq("_id", idUsuario), Updates.pull("generosExcluidos", genero));
+        } catch (Exception e) {
+            throw new PersistenciaException("No se pudo eliminar el genero excluido.", e);
         }
     }
 
