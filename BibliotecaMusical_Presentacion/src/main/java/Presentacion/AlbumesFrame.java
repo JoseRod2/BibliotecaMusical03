@@ -179,6 +179,18 @@ public class AlbumesFrame extends JFrame {
             new CancionesFrame(usuarioActual).setVisible(true);
             dispose();
         });
+        btnArtistas.addActionListener(e -> {
+            new ArtistasFrame(usuarioActual, cancionSeleccionada).setVisible(true);
+            dispose();
+        });
+        btnPerfil.addActionListener(e -> {
+            new MiPerfilFrame(usuarioActual, cancionSeleccionada).setVisible(true);
+            dispose();
+        });
+        btnBuscar.addActionListener(e -> {
+            new BuscadorGeneralFrame(usuarioActual, txtBuscar.getText(), cancionSeleccionada).setVisible(true);
+            dispose();
+        });
         btnFiltrar.addActionListener(e -> cargarAlbumes());
         txtFiltro.addActionListener(e -> cargarAlbumes());
         cmbGenero.addActionListener(e -> cargarAlbumes());
