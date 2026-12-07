@@ -18,7 +18,7 @@ import org.bson.types.ObjectId;
 
 /**
  *
- * @author LABCISCO-PC183
+- @author LABCISCO-PC183
  */
 public class ArtistaNegocio implements IArtistaNegocio {
 
@@ -34,7 +34,7 @@ public class ArtistaNegocio implements IArtistaNegocio {
         if (id == null) {
             throw new NegocioException("Falta el id del artista.");
         }
-        ObjectId oid = aObjectId(id, "El id es invalido.");
+        ObjectId oid = aObjectId(id, "El id es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         try {
             ArtistaEntidad entidad = artistaDAO.buscarPorId(oid);
             if (entidad == null) {
@@ -62,7 +62,7 @@ public class ArtistaNegocio implements IArtistaNegocio {
     public List<ArtistaDTO> buscarPorGenero(String generoMusical) throws NegocioException {
         String genero = val.normalizarGenero(generoMusical);
         if (genero == null) {
-            throw new NegocioException("El genero musical es invalido.");
+            throw new NegocioException("El genero musical es invalido, no puede estar vacio ni tener solo espacios.");
         }
         try {
             return aLista(artistaDAO.buscarPorGenero(genero));
@@ -82,7 +82,7 @@ public class ArtistaNegocio implements IArtistaNegocio {
 
     @Override
     public List<IntegranteDTO> obtenerIntegrantes(String idBanda, boolean incluirInactivos) throws NegocioException {
-        ObjectId oid = aObjectId(idBanda, "El id de la banda es invalido.");
+        ObjectId oid = aObjectId(idBanda, "El id de la banda es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         try {
             ArtistaEntidad entidad = artistaDAO.buscarPorId(oid);
             if (entidad == null) {

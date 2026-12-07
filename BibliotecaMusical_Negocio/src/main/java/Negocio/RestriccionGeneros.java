@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+- Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+- Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Negocio;
 
@@ -16,7 +16,7 @@ import org.bson.types.ObjectId;
 
 /**
  *
- * @author LABCISCO-PC183
+- @author LABCISCO-PC183
  */
 public class RestriccionGeneros {
 
@@ -31,7 +31,7 @@ public class RestriccionGeneros {
             return new ArrayList<>();
         }
         if (!ObjectId.isValid(idUsuario.trim())) {
-            throw new NegocioException("El id del usuario es invalido.");
+            throw new NegocioException("El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         }
         try {
             UsuarioEntidad usuario = usuarioDAO.buscarPorId(new ObjectId(idUsuario.trim()));

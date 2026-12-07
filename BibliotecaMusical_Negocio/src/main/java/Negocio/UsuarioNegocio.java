@@ -31,19 +31,6 @@ import org.mindrot.jbcrypt.BCrypt;
 
 public class UsuarioNegocio implements IUsuarioNegocio {
 
-    private static final String CREDENCIALES_INVALIDAS = "Usuario o contrasena incorrectos.";
-
-    private static final String NOMBRE_USUARIO_INVALIDO = "El nombre de usuario es invalido, debe tener de 3 a 30 caracteres: letras sin acentos ni enies, numeros, punto, guion o guion bajo, sin espacios.";
-    private static final String CORREO_INVALIDO = "El correo es invalido, debe tener el formato usuario@dominio.com: falta el @, el dominio o una extension de al menos 2 letras.";
-    private static final String CONTRASENA_INVALIDA = "La contrasena es invalida, debe tener al menos 8 caracteres.";
-    private static final String ID_INVALIDO = "El id es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).";
-    private static final String ID_USUARIO_INVALIDO = "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).";
-    private static final String ID_FAVORITO_INVALIDO = "El id del elemento favorito es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).";
-    private static final String GENERO_INVALIDO = "El genero es invalido, no puede estar vacio ni tener solo espacios.";
-    private static final String TIPO_FAVORITO_INVALIDO = "El tipo de favorito es invalido, debe ser ARTISTA, ALBUM o CANCION.";
-    private static final String FECHA_INICIAL_INVALIDA = "La fecha inicial es invalida, debe tener el formato aaaa-mm-dd y ser una fecha real del calendario.";
-    private static final String FECHA_FINAL_INVALIDA = "La fecha final es invalida, debe tener el formato aaaa-mm-dd y ser una fecha real del calendario.";
-
     private final IUsuarioDAO usuarioDAO;
     private final IArtistaDAO artistaDAO;
     private final IAlbumDAO albumDAO;
@@ -62,7 +49,7 @@ public class UsuarioNegocio implements IUsuarioNegocio {
         }
         validar(dto.getNombreUsuario(), dto.getCorreo());
         if (!val.validarContrasena(dto.getContrasena())) {
-            throw new NegocioException(CONTRASENA_INVALIDA);
+            throw new NegocioException("La contrasena es invalida, debe tener al menos 8 caracteres.");
         }
 
         String nombreUsuario = dto.getNombreUsuario().trim();
@@ -90,7 +77,7 @@ public class UsuarioNegocio implements IUsuarioNegocio {
         try {
             UsuarioEntidad usuario = usuarioDAO.buscarPorNombreUsuario(nombreUsuario.trim());
             if (usuario == null || !contrasenaCorrecta(contrasena, usuario.getContrasena())) {
-                throw new NegocioException(CREDENCIALES_INVALIDAS);
+                throw new NegocioException("Usuario o contrasena incorrectos.");
             }
             return EntidadADTO(usuario);
         } catch (PersistenciaException e) {
@@ -103,7 +90,7 @@ public class UsuarioNegocio implements IUsuarioNegocio {
         if (dto == null || dto.getId() == null) {
             throw new NegocioException("Falta el id del usuario a actualizar.");
         }
-        ObjectId id = aObjectId(dto.getId(), ID_USUARIO_INVALIDO);
+        ObjectId id = aObjectId(dto.getId(), "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         validar(dto.getNombreUsuario(), dto.getCorreo());
 
         String nombreUsuario = dto.getNombreUsuario().trim();
@@ -132,7 +119,7 @@ public class UsuarioNegocio implements IUsuarioNegocio {
         if (id == null) {
             throw new NegocioException("Falta el id del usuario.");
         }
-        ObjectId oid = aObjectId(id, ID_INVALIDO);
+        ObjectId oid = aObjectId(id, "El id es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         try {
             UsuarioEntidad entidad = usuarioDAO.buscarPorId(oid);
             if (entidad == null) {
@@ -146,8 +133,8 @@ public class UsuarioNegocio implements IUsuarioNegocio {
 
     @Override
     public void agregarFavorito(String idUsuario, String idReferencia, String tipo) throws NegocioException {
-        ObjectId oidUsuario = aObjectId(idUsuario, ID_USUARIO_INVALIDO);
-        ObjectId oidReferencia = aObjectId(idReferencia, ID_FAVORITO_INVALIDO);
+        ObjectId oidUsuario = aObjectId(idUsuario, "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
+        ObjectId oidReferencia = aObjectId(idReferencia, "El id del elemento favorito es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         TipoFavorito tipoFavorito = aTipoFavorito(tipo);
         try {
             UsuarioEntidad usuario = usuarioDAO.buscarPorId(oidUsuario);
@@ -171,8 +158,8 @@ public class UsuarioNegocio implements IUsuarioNegocio {
 
     @Override
     public void eliminarFavorito(String idUsuario, String idReferencia, String tipo) throws NegocioException {
-        ObjectId oidUsuario = aObjectId(idUsuario, ID_USUARIO_INVALIDO);
-        ObjectId oidReferencia = aObjectId(idReferencia, ID_FAVORITO_INVALIDO);
+        ObjectId oidUsuario = aObjectId(idUsuario, "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
+        ObjectId oidReferencia = aObjectId(idReferencia, "El id del elemento favorito es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         TipoFavorito tipoFavorito = aTipoFavorito(tipo);
         try {
             if (usuarioDAO.buscarPorId(oidUsuario) == null) {
@@ -186,7 +173,7 @@ public class UsuarioNegocio implements IUsuarioNegocio {
 
     @Override
     public List<FavoritoDetalleDTO> consultarFavoritos(String idUsuario, FiltroFavoritoDTO filtro) throws NegocioException {
-        ObjectId oidUsuario = aObjectId(idUsuario, ID_USUARIO_INVALIDO);
+        ObjectId oidUsuario = aObjectId(idUsuario, "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
 
         TipoFavorito tipoFiltro = null;
         String generoFiltro = null;
@@ -199,13 +186,13 @@ public class UsuarioNegocio implements IUsuarioNegocio {
             generoFiltro = val.normalizarGenero(filtro.getGeneroMusical());
             if (val.vacioANulo(filtro.getFechaDesde()) != null) {
                 if (!val.validarFormatoFecha(filtro.getFechaDesde())) {
-                    throw new NegocioException(FECHA_INICIAL_INVALIDA);
+                    throw new NegocioException("La fecha inicial es invalida, debe tener el formato aaaa-mm-dd y ser una fecha real del calendario.");
                 }
                 desde = val.textoAFecha(filtro.getFechaDesde());
             }
             if (val.vacioANulo(filtro.getFechaHasta()) != null) {
                 if (!val.validarFormatoFecha(filtro.getFechaHasta())) {
-                    throw new NegocioException(FECHA_FINAL_INVALIDA);
+                    throw new NegocioException("La fecha final es invalida, debe tener el formato aaaa-mm-dd y ser una fecha real del calendario.");
                 }
                 hasta = val.finDelDia(filtro.getFechaHasta());
             }
@@ -249,17 +236,17 @@ public class UsuarioNegocio implements IUsuarioNegocio {
     public List<FavoritoDetalleDTO> obtenerFavoritosAfectados(String idUsuario, String genero) throws NegocioException {
         String generoLimpio = val.normalizarGenero(genero);
         if (generoLimpio == null) {
-            throw new NegocioException(GENERO_INVALIDO);
+            throw new NegocioException("El genero es invalido, no puede estar vacio ni tener solo espacios.");
         }
         return consultarFavoritos(idUsuario, new FiltroFavoritoDTO(null, generoLimpio, null, null));
     }
 
     @Override
     public void agregarGeneroExcluido(String idUsuario, String genero) throws NegocioException {
-        ObjectId oidUsuario = aObjectId(idUsuario, ID_USUARIO_INVALIDO);
+        ObjectId oidUsuario = aObjectId(idUsuario, "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         String generoLimpio = val.normalizarGenero(genero);
         if (generoLimpio == null) {
-            throw new NegocioException(GENERO_INVALIDO);
+            throw new NegocioException("El genero es invalido, no puede estar vacio ni tener solo espacios.");
         }
         try {
             UsuarioEntidad usuario = usuarioDAO.buscarPorId(oidUsuario);
@@ -277,10 +264,10 @@ public class UsuarioNegocio implements IUsuarioNegocio {
 
     @Override
     public void eliminarGeneroExcluido(String idUsuario, String genero) throws NegocioException {
-        ObjectId oidUsuario = aObjectId(idUsuario, ID_USUARIO_INVALIDO);
+        ObjectId oidUsuario = aObjectId(idUsuario, "El id del usuario es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         String generoLimpio = val.normalizarGenero(genero);
         if (generoLimpio == null) {
-            throw new NegocioException(GENERO_INVALIDO);
+            throw new NegocioException("El genero es invalido, no puede estar vacio ni tener solo espacios.");
         }
         try {
             UsuarioEntidad usuario = usuarioDAO.buscarPorId(oidUsuario);
@@ -298,10 +285,10 @@ public class UsuarioNegocio implements IUsuarioNegocio {
 
     private void validar(String nombreUsuario, String correo) throws NegocioException {
         if (!val.validarNombreUsuario(nombreUsuario)) {
-            throw new NegocioException(NOMBRE_USUARIO_INVALIDO);
+            throw new NegocioException("El nombre de usuario es invalido, debe tener de 3 a 30 caracteres: letras sin acentos ni enies, numeros, punto, guion o guion bajo, sin espacios.");
         }
         if (!val.validarCorreo(correo)) {
-            throw new NegocioException(CORREO_INVALIDO);
+            throw new NegocioException("El correo es invalido, debe tener el formato usuario@dominio.com: falta el @, el dominio o una extension de al menos 2 letras.");
         }
     }
 
@@ -316,7 +303,7 @@ public class UsuarioNegocio implements IUsuarioNegocio {
         try {
             return TipoFavorito.valueOf(tipo.trim().toUpperCase());
         } catch (Exception e) {
-            throw new NegocioException(TIPO_FAVORITO_INVALIDO);
+            throw new NegocioException("El tipo de favorito es invalido, debe ser ARTISTA, ALBUM o CANCION.");
         }
     }
 

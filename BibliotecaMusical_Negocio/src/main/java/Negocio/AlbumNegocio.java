@@ -19,7 +19,7 @@ import org.bson.types.ObjectId;
 
 /**
  *
- * @author LABCISCO-PC183
+- @author LABCISCO-PC183
  */
 public class AlbumNegocio implements IAlbumNegocio {
 
@@ -36,7 +36,7 @@ public class AlbumNegocio implements IAlbumNegocio {
         if (id == null) {
             throw new NegocioException("Falta el id del album.");
         }
-        ObjectId oid = aObjectId(id, "El id es invalido.");
+        ObjectId oid = aObjectId(id, "El id es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         try {
             AlbumEntidad entidad = albumDAO.buscarPorId(oid);
             if (entidad == null) {
@@ -50,7 +50,7 @@ public class AlbumNegocio implements IAlbumNegocio {
 
     @Override
     public List<AlbumDTO> buscarPorArtista(String idArtista, String idUsuario) throws NegocioException {
-        ObjectId oid = aObjectId(idArtista, "El id del artista es invalido.");
+        ObjectId oid = aObjectId(idArtista, "El id del artista es invalido, debe tener 24 caracteres hexadecimales (numeros del 0 al 9 y letras de la a a la f).");
         List<String> excluidos = restriccion.obtener(idUsuario);
         try {
             return aLista(albumDAO.buscarPorArtista(oid, excluidos));
@@ -70,13 +70,13 @@ public class AlbumNegocio implements IAlbumNegocio {
             genero = val.normalizarGenero(filtro.getGeneroMusical());
             if (val.vacioANulo(filtro.getFechaDesde()) != null) {
                 if (!val.validarFormatoFecha(filtro.getFechaDesde())) {
-                    throw new NegocioException("La fecha inicial es invalida.");
+                    throw new NegocioException("La fecha inicial es invalida, debe tener el formato aaaa-mm-dd y ser una fecha real del calendario.");
                 }
                 desde = val.textoAFecha(filtro.getFechaDesde());
             }
             if (val.vacioANulo(filtro.getFechaHasta()) != null) {
                 if (!val.validarFormatoFecha(filtro.getFechaHasta())) {
-                    throw new NegocioException("La fecha final es invalida.");
+                    throw new NegocioException("La fecha final es invalida, debe tener el formato aaaa-mm-dd y ser una fecha real del calendario.");
                 }
                 hasta = val.finDelDia(filtro.getFechaHasta());
             }

@@ -22,7 +22,7 @@ import org.bson.types.ObjectId;
 
 /**
  *
- * @author Pirown
+- @author Pirown
  */
 public class BusquedaNegocio implements IBusquedaNegocio {
 
@@ -47,7 +47,7 @@ public class BusquedaNegocio implements IBusquedaNegocio {
             try {
                 tipoBuscado = TipoFavorito.valueOf(tipo.trim().toUpperCase());
             } catch (Exception e) {
-                throw new NegocioException("El tipo de busqueda es invalido.");
+                throw new NegocioException("El tipo de busqueda es invalido, debe ser ARTISTA, ALBUM o CANCION, o dejarse vacio para buscar en todos.");
             }
         }
         String buscado = texto.trim();
